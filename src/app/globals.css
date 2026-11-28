@@ -69,3 +69,19 @@
   color: #0D5C4D !important;
   border-color: rgba(13, 92, 77, 0.25) !important;
 }
+
+@keyframes oceanDrift {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ocean-drift {
+  animation: oceanDrift 22s ease-in-out infinite;
+}

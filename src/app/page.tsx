@@ -73,7 +73,16 @@ export default function HomePage() {
       <main ref={heroRef}>
         {/* HERO SECTION */}
         <section className="relative overflow-hidden border-b border-gold/15">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(13,92,77,0.12),transparent_48%),radial-gradient(circle_at_85%_60%,rgba(237,245,242,0.9),transparent_60%)]" />
+          {/* Dynamic Ocean / Arabian Sea Background */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
+              alt="Arabian Sea coastline backdrop"
+              className="animate-ocean-drift h-full w-full object-cover opacity-30"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/92 via-white/75 to-mocha/85" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(13,92,77,0.14),transparent_52%)]" />
+          </div>
 
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
             <div className="lg:col-span-7">
