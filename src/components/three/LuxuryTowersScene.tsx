@@ -1,97 +1,248 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Environment, OrbitControls, Sparkles } from "@react-three/drei";
+import {
+  Environment,
+  Float,
+  OrbitControls,
+  Sparkles,
+} from "@react-three/drei";
 import * as THREE from "three";
 
-interface TowerSpec {
-  position: [number, number, number];
-  size: [number, number, number];
-  goldTrim: boolean;
+function useWindowFacadeTexture() {
+  return useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#1B130E";
+    ctx.fillRect(0, 0, 256, 512);
+
+    const cols = 8;
+    const rows = 28;
+    const cellW = 256 / cols;
+    const cellH = 512 / rows;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const lit = (r * 7 + c * 13) % 5 !== 0;
+        const warm = (r + c) % 3 === 0;
+        ctx.fillStyle = lit
+          ? warm
+            ? "rgba(229, 201, 138, 0.72)"
+            : "rgba(198, 161, 91, 0.35)"
+          : "rgba(48, 35, 28, 0.85)";
+        ctx.fillRect(
+          c * cellW + 3,
+          r * cellH + 3,
+          cellW - 6,
+          cellH - 6
+        );
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }, []);
 }
 
-function ArchitecturalSkyline() {
+function MumbaiSkyline({ scrollProgress }: { scrollProgress: React.MutableRefObject<number> }) {
   const groupRef = useRef<THREE.Group>(null);
-
-  const towers = useMemo<TowerSpec[]>(
-    () => [
-      { position: [-2.6, 1.1, -1.2], size: [0.85, 2.2, 0.85], goldTrim: false },
-      { position: [-1.4, 1.8, -0.4], size: [0.95, 3.6, 0.95], goldTrim: true },
-      { position: [0.0, 2.35, 0.2], size: [1.1, 4.7, 1.1], goldTrim: true },
-      { position: [1.45, 1.65, -0.5], size: [0.9, 3.3, 0.9], goldTrim: true },
-      { position: [2.7, 1.0, -1.3], size: [0.8, 2.0, 0.8], goldTrim: false },
-      { position: [-0.7, 0.9, 1.3], size: [0.75, 1.8, 0.75], goldTrim: false },
-      { position: [0.8, 1.15, 1.2], size: [0.8, 2.3, 0.8], goldTrim: true },
-    ],
-    []
-  );
+  const waterRef = useRef<THREE.Mesh>(null);
+  const facadeTex = useWindowFacadeTexture();
 
   useFrame((state) => {
-    if (!groupRef.current) return;
     const t = state.clock.getElapsedTime();
-    groupRef.current.rotation.y = Math.sin(t * 0.18) * 0.22 + state.pointer.x * 0.18;
-    groupRef.current.rotation.x = state.pointer.y * 0.05;
+    if (groupRef.current) {
+      groupRef.current.rotation.y =
+        Math.sin(t * 0.14) * 0.18 +
+        state.pointer.x * 0.22 +
+        scrollProgress.current * 0.35;
+      groupRef.current.rotation.x = state.pointer.y * 0.06;
+    }
+    if (waterRef.current) {
+      waterRef.current.position.y = -0.14 + Math.sin(t * 1.1) * 0.025;
+    }
   });
 
+  const steppedTowers = [
+    { pos: [-2.2, 0, -0.4] as [number, number, number], w: 0.9, h: 3.1, d: 0.9 },
+    { pos: [1.9, 0, -0.6] as [number, number, number], w: 0.85, h: 2.8, d: 0.85 },
+    { pos: [-1.1, 0, 1.1] as [number, number, number], w: 0.75, h: 2.2, d: 0.75 },
+    { pos: [2.7, 0, 0.8] as [number, number, number], w: 0.7, h: 1.9, d: 0.7 },
+  ];
+
   return (
-    <group ref={groupRef} position={[0, -1.85, 0]}>
-      {/* Base plinth */}
-      <mesh position={[0, -0.08, 0]} receiveShadow>
-        <cylinderGeometry args={[4.4, 4.7, 0.16, 48]} />
-        <meshStandardMaterial color="#30231C" metalness={0.5} roughness={0.35} />
+    <group ref={groupRef} position={[0, -1.7, 0]}>
+      {/* Arabian Sea Animated Water Surface */}
+      <mesh
+        ref={waterRef}
+        position={[0, -0.14, 0.8]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[7.2, 64]} />
+        <meshPhysicalMaterial
+          color="#162127"
+          metalness={0.78}
+          roughness={0.18}
+          clearcoat={0.9}
+          clearcoatRoughness={0.12}
+        />
       </mesh>
 
-      {/* Gold architectural ring */}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[3.9, 4.02, 64]} />
+      {/* Marine Drive Coastal Promenade */}
+      <mesh position={[0, -0.02, -0.3]} receiveShadow>
+        <cylinderGeometry args={[3.9, 4.15, 0.14, 48]} />
+        <meshStandardMaterial color="#30231C" metalness={0.45} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.06, -0.3]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.72, 3.84, 64]} />
         <meshStandardMaterial
-          color="#C6A15B"
-          metalness={0.85}
+          color="#E5C98A"
+          metalness={0.9}
           roughness={0.2}
+          emissive="#C6A15B"
+          emissiveIntensity={0.3}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {towers.map((tower, idx) => (
-        <Float
-          key={idx}
-          speed={1.2}
-          rotationIntensity={0}
-          floatIntensity={0.08}
-        >
-          <group position={tower.position}>
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={tower.size} />
-              <meshPhysicalMaterial
-                color="#2A1E17"
-                metalness={0.55}
-                roughness={0.22}
-                clearcoat={0.7}
-                clearcoatRoughness={0.15}
-              />
-            </mesh>
-            {tower.goldTrim && (
-              <mesh position={[0, tower.size[1] / 2 + 0.03, 0]}>
-                <boxGeometry args={[tower.size[0] + 0.05, 0.06, tower.size[2] + 0.05]} />
-                <meshStandardMaterial
-                  color="#E5C98A"
-                  metalness={0.92}
-                  roughness={0.18}
-                  emissive="#C6A15B"
-                  emissiveIntensity={0.25}
-                />
-              </mesh>
-            )}
-          </group>
-        </Float>
+      {/* Hero Centerpiece Stepped Luxury Skyscraper */}
+      <Float speed={1.1} rotationIntensity={0} floatIntensity={0.06}>
+        <group position={[0.1, 0, -0.1]}>
+          {/* Podium */}
+          <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.55, 0.7, 1.45]} />
+            <meshPhysicalMaterial
+              color="#2A1E17"
+              metalness={0.5}
+              roughness={0.25}
+              clearcoat={0.6}
+            />
+          </mesh>
+          {/* Main Glass Shaft */}
+          <mesh position={[0, 2.25, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.05, 3.3, 1.05]} />
+            <meshPhysicalMaterial
+              map={facadeTex ?? undefined}
+              emissiveMap={facadeTex ?? undefined}
+              emissive="#C6A15B"
+              emissiveIntensity={0.35}
+              color="#2B2019"
+              metalness={0.65}
+              roughness={0.18}
+              clearcoat={0.9}
+            />
+          </mesh>
+          {/* Crown Setback */}
+          <mesh position={[0, 4.15, 0]} castShadow>
+            <boxGeometry args={[0.68, 0.65, 0.68]} />
+            <meshStandardMaterial
+              color="#E5C98A"
+              metalness={0.9}
+              roughness={0.15}
+              emissive="#C6A15B"
+              emissiveIntensity={0.25}
+            />
+          </mesh>
+          {/* Architectural Spire */}
+          <mesh position={[0, 4.8, 0]}>
+            <cylinderGeometry args={[0.025, 0.06, 0.75, 12]} />
+            <meshStandardMaterial
+              color="#F5EFE5"
+              emissive="#E5C98A"
+              emissiveIntensity={0.6}
+            />
+          </mesh>
+        </group>
+      </Float>
+
+      {/* Cylindrical Oceanfront Signature Tower */}
+      <Float speed={1.3} rotationIntensity={0} floatIntensity={0.07}>
+        <group position={[1.25, 0, 0.9]}>
+          <mesh position={[0, 1.55, 0]} castShadow>
+            <cylinderGeometry args={[0.42, 0.48, 3.1, 24]} />
+            <meshPhysicalMaterial
+              map={facadeTex ?? undefined}
+              emissiveMap={facadeTex ?? undefined}
+              emissive="#E5C98A"
+              emissiveIntensity={0.3}
+              color="#241913"
+              metalness={0.7}
+              roughness={0.15}
+              clearcoat={0.95}
+            />
+          </mesh>
+          <mesh position={[0, 3.15, 0]}>
+            <torusGeometry args={[0.42, 0.04, 12, 32]} />
+            <meshStandardMaterial
+              color="#E5C98A"
+              metalness={0.9}
+              emissive="#C6A15B"
+              emissiveIntensity={0.35}
+            />
+          </mesh>
+        </group>
+      </Float>
+
+      {/* Flanking Stepped Towers */}
+      {steppedTowers.map((t, i) => (
+        <group key={i} position={t.pos}>
+          <mesh position={[0, t.h / 2, 0]} castShadow receiveShadow>
+            <boxGeometry args={[t.w, t.h, t.d]} />
+            <meshPhysicalMaterial
+              map={facadeTex ?? undefined}
+              emissiveMap={facadeTex ?? undefined}
+              emissive="#C6A15B"
+              emissiveIntensity={0.26}
+              color="#271B14"
+              metalness={0.6}
+              roughness={0.22}
+              clearcoat={0.8}
+            />
+          </mesh>
+          <mesh position={[0, t.h + 0.04, 0]}>
+            <boxGeometry args={[t.w + 0.06, 0.07, t.d + 0.06]} />
+            <meshStandardMaterial
+              color="#E5C98A"
+              metalness={0.9}
+              roughness={0.18}
+            />
+          </mesh>
+        </group>
       ))}
 
+      {/* Bandra-Worli Sea Link Inspired Cable Bridge Silhouette */}
+      <group position={[-0.6, 0.25, -2.9]} rotation={[0, 0.25, 0]}>
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[4.8, 0.06, 0.16]} />
+          <meshStandardMaterial color="#C6A15B" metalness={0.8} roughness={0.25} />
+        </mesh>
+        {[-1.1, 1.1].map((px, idx) => (
+          <mesh key={idx} position={[px, 0.55, 0]}>
+            <coneGeometry args={[0.14, 1.25, 4]} />
+            <meshStandardMaterial
+              color="#E5C98A"
+              emissive="#C6A15B"
+              emissiveIntensity={0.35}
+              metalness={0.85}
+            />
+          </mesh>
+        ))}
+      </group>
+
       <Sparkles
-        count={45}
-        scale={[7, 5, 7]}
-        position={[0, 2.2, 0]}
-        size={1.6}
+        count={55}
+        scale={[7.5, 5.5, 7.5]}
+        position={[0, 2.4, 0]}
+        size={1.7}
         speed={0.25}
         color="#E5C98A"
       />
@@ -100,34 +251,45 @@ function ArchitecturalSkyline() {
 }
 
 export function LuxuryTowersScene() {
+  const scrollProgress = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = Math.max(1, window.innerHeight);
+      scrollProgress.current = Math.min(1.5, window.scrollY / max);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <div className="relative h-full w-full min-h-[380px]">
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        camera={{ position: [6.2, 4.1, 7.8], fov: 40 }}
+        camera={{ position: [5.9, 3.8, 7.5], fov: 40 }}
         gl={{ antialias: true, alpha: true }}
         resize={{ scroll: false, debounce: { scroll: 50, resize: 0 } }}
       >
         <ambientLight intensity={0.45} color="#F5EFE5" />
         <directionalLight
-          position={[6, 8, 5]}
-          intensity={1.6}
+          position={[7, 8, 5]}
+          intensity={1.7}
           color="#E5C98A"
           castShadow
         />
-        <pointLight position={[-4, 3, -3]} intensity={0.9} color="#C6A15B" />
-        <ArchitecturalSkyline />
-        <Environment preset="city" />
+        <pointLight position={[-5, 3, -3]} intensity={1.0} color="#C6A15B" />
+        <MumbaiSkyline scrollProgress={scrollProgress} />
+        <Environment preset="sunset" />
         <OrbitControls
           enableZoom={false}
           enablePan={false}
-          minPolarAngle={Math.PI / 4}
+          minPolarAngle={Math.PI / 4.2}
           maxPolarAngle={Math.PI / 2.2}
         />
       </Canvas>
-      <div className="pointer-events-none absolute bottom-3 right-4 rounded-full border border-gold/25 bg-espresso/75 px-3 py-1 text-[11px] tracking-wider text-beige uppercase backdrop-blur-md">
-        Interactive 3D • Drag to Orbit
+      <div className="pointer-events-none absolute bottom-3 right-4 rounded-full border border-gold/30 bg-espresso/80 px-3.5 py-1 text-[11px] tracking-wider text-soft-gold uppercase backdrop-blur-md">
+        Interactive 3D Skyline • Drag to Orbit
       </div>
     </div>
   );

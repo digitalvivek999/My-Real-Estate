@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Building2, Calculator, Landmark, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { siteConfig } from "@/config/site";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  const navLinkClass = (href: string) =>
+    `relative py-1 transition hover:text-soft-gold ${
+      pathname === href
+        ? "text-soft-gold after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-gold"
+        : ""
+    }`;
 
   return (
     <header className="sticky top-0 z-50 border-b border-gold/20 bg-espresso/80 backdrop-blur-xl">
@@ -25,42 +34,42 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm text-beige md:flex">
-          <Link href="/properties" className="transition hover:text-soft-gold">
+        <nav className="hidden items-center gap-6 text-sm text-beige md:flex">
+          <Link href="/properties" className={navLinkClass("/properties")}>
             Properties
           </Link>
           <Link
             href="/list-property"
-            className="transition hover:text-soft-gold"
+            className={navLinkClass("/list-property")}
           >
             Post Property
           </Link>
           <Link
             href="/home-loan"
-            className="flex items-center gap-1.5 transition hover:text-soft-gold"
+            className={`flex items-center gap-1.5 ${navLinkClass("/home-loan")}`}
           >
             <Landmark className="h-4 w-4 text-gold" />
             Home Loans
           </Link>
           <Link
             href="/property-tools"
-            className="flex items-center gap-1.5 transition hover:text-soft-gold"
+            className={`flex items-center gap-1.5 ${navLinkClass("/property-tools")}`}
           >
             <Calculator className="h-4 w-4 text-gold" />
             Calculators
           </Link>
-          <Link href="/blog" className="transition hover:text-soft-gold">
+          <Link href="/blog" className={navLinkClass("/blog")}>
             Guides
           </Link>
-          <Link href="/dashboard" className="transition hover:text-soft-gold">
+          <Link href="/dashboard" className={navLinkClass("/dashboard")}>
             Dashboard
           </Link>
-          <Link href="/login" className="transition hover:text-soft-gold">
+          <Link href="/login" className={navLinkClass("/login")}>
             Sign In
           </Link>
           <Link
             href="/signup"
-            className="rounded-full bg-gold px-4 py-2 font-medium text-espresso transition hover:bg-soft-gold"
+            className="rounded-full bg-gold px-5 py-2 font-semibold text-espresso shadow-[0_6px_20px_-6px_rgba(198,161,91,0.55)] transition hover:scale-105 hover:bg-soft-gold active:scale-95"
           >
             Get Started
           </Link>
