@@ -17,20 +17,30 @@ import {
   Heart,
   Home,
   Landmark,
+  LayoutGrid,
   Lock,
+  Map as MapIcon,
   MapPin,
+  MessageSquareQuote,
   PhoneCall,
   Search,
   ShieldCheck,
   Sparkles,
   Trees,
+  Users,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PropertyCard } from "@/components/properties/PropertyCard";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { AiSearchAssistantSection } from "@/components/home/AiSearchAssistantSection";
+import { WhatsAppSupportButton } from "@/components/home/WhatsAppSupportModal";
 import { siteConfig } from "@/config/site";
 import { formatINR, type PropertyListing } from "@/lib/format";
+import type {
+  PublishedGuide,
+  VerifiedProfessional,
+} from "@/app/page";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,6 +59,18 @@ const LuxuryTowersScene = dynamic(
   }
 );
 
+const PropertyMap = dynamic(
+  () => import("@/components/map/PropertyMap").then((m) => m.PropertyMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[420px] items-center justify-center rounded-3xl border border-gold/25 bg-mocha/40 text-sm text-beige">
+        Loading Interactive Mumbai Map...
+      </div>
+    ),
+  }
+);
+
 const MMR_QUICK_SEARCH = [
   "Worli",
   "Bandra West",
@@ -60,6 +82,7 @@ const MMR_QUICK_SEARCH = [
 
 const DEMO_SHOWCASE = [
   {
+    tab: "buy" as const,
     title: "Sea-Facing Sky Residence (Showcase)",
     locality: "Worli Sea Face, South Mumbai",
     price: "DEMO — Indicative",
@@ -67,6 +90,7 @@ const DEMO_SHOWCASE = [
     image: "/images/twilight-twin-towers.jpg",
   },
   {
+    tab: "rent" as const,
     title: "Curved Oceanfront Sky Villa (Showcase)",
     locality: "Bandra West, Western Suburbs",
     price: "DEMO — Indicative",
@@ -74,6 +98,7 @@ const DEMO_SHOWCASE = [
     image: "/images/curved-ocean-balcony.jpg",
   },
   {
+    tab: "projects" as const,
     title: "Coastal Heritage Tower (Showcase)",
     locality: "Malabar Hill, South Mumbai",
     price: "DEMO — Indicative",
@@ -162,13 +187,21 @@ const TRUST_PILLARS = [
 
 export function HomePageClient({
   featuredProperties,
+  verifiedProfessionals,
+  publishedGuides,
 }: {
   featuredProperties: PropertyListing[];
+  verifiedProfessionals: VerifiedProfessional[];
+  publishedGuides: PublishedGuide[];
 }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const [intent, setIntent] = useState<"buy" | "rent" | "lease">("buy");
   const [query, setQuery] = useState("");
   const [bhkFilter, setBhkFilter] = useState("");
+  const [featuredTab, setFeaturedTab] = useState<"buy" | "rent" | "projects">(
+    "buy"
+  );
+  const [mapMode, setMapMode] = useState<"map" | "list">("map");
   const [demoSaved, setDemoSaved] = useState<Record<string, boolean>>({});
 
   // Interactive Home Loan EMI preview state
@@ -180,6 +213,13 @@ export function HomePageClient({
     const f = Math.pow(1 + r, n);
     return Math.round((loanAmt * r * f) / (f - 1));
   }, [loanAmt, loanTenure]);
+
+  const filteredFeatured = useMemo(() => {
+    if (featuredTab === "projects") {
+      return featuredProperties.filter((p) => p.listed_by_role === "builder");
+    }
+    return featuredProperties.filter((p) => p.intent === featuredTab);
+  }, [featuredProperties, featuredTab]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -219,7 +259,7 @@ export function HomePageClient({
       <Navbar />
 
       <main>
-        {/* 1 & 2. CINEMATIC OCEAN VIDEO HERO + ADVANCED SEARCH + 3D SKYLINE */}
+        {/* 1. CINEMATIC OCEAN VIDEO HERO + ADVANCED SEARCH + 3D SKYLINE */}
         <section className="relative overflow-hidden border-b border-gold/20">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <video
@@ -262,21 +302,24 @@ export function HomePageClient({
 
               {/* ADVANCED GLASSMORPHIC SEARCH PANEL */}
               <div className="hero-stagger glass-panel mt-8 rounded-3xl p-5 shadow-2xl">
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  {(["buy", "rent", "lease"] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => setIntent(tab)}
-                      className={`rounded-full px-5 py-2 text-xs font-semibold tracking-wider uppercase transition duration-200 ${
-                        intent === tab
-                          ? "bg-gold text-espresso shadow-md"
-                          : "bg-espresso/65 text-beige hover:text-ivory"
-                      }`}
-                    >
-                      {tab}
-                    </button>
-                  ))}
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {(["buy", "rent", "lease"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setIntent(tab)}
+                        className={`rounded-full px-5 py-2 text-xs font-semibold tracking-wider uppercase transition duration-200 ${
+                          intent === tab
+                            ? "bg-gold text-espresso shadow-md"
+                            : "bg-espresso/65 text-beige hover:text-ivory"
+                        }`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                  <WhatsAppSupportButton label="WhatsApp Support" />
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -344,7 +387,7 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 3. FEATURED PROPERTY SHOWCASE (ALTERNATING LIGHT SECTION: WARM IVORY) */}
+        {/* 2. FEATURED PROPERTIES WITH BUY / RENT / NEW PROJECTS TABS (LIGHT: IVORY) */}
         <section className="reveal-section bg-ivory py-20 text-espresso lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -354,21 +397,44 @@ export function HomePageClient({
                 </span>
                 <h2 className="mt-2 font-serif text-4xl font-semibold text-espresso sm:text-5xl">
                   {featuredProperties.length > 0
-                    ? "Featured Mumbai & MMR Residences"
-                    : "Architectural Showcase (DEMO)"}
+                    ? "Featured Mumbai & MMR Properties"
+                    : "Featured Showcase (DEMO)"}
                 </h2>
               </div>
-              <Link
-                href="/properties"
-                className="inline-flex items-center gap-2 rounded-full border border-espresso/20 bg-white px-5 py-2.5 text-xs font-semibold text-espresso transition hover:border-gold hover:bg-espresso hover:text-ivory"
-              >
-                Explore Live Inventory <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: "buy", label: "Buy" },
+                    { id: "rent", label: "Rent" },
+                    { id: "projects", label: "New Projects" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setFeaturedTab(t.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                      featuredTab === t.id
+                        ? "bg-espresso text-ivory"
+                        : "border border-espresso/20 bg-white text-espresso hover:border-gold"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+                <Link
+                  href="/properties"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-espresso"
+                >
+                  View All <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
-            {featuredProperties.length > 0 ? (
+            {filteredFeatured.length > 0 ? (
               <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                {featuredProperties.map((prop) => (
+                {filteredFeatured.slice(0, 6).map((prop) => (
                   <PropertyCard key={prop.id} property={prop} />
                 ))}
               </div>
@@ -434,13 +500,79 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 4. PROPERTY CATEGORIES (DARK SECTION: MOCHA) */}
+        {/* 3. EXPLORE PROPERTIES ON INTERACTIVE MUMBAI MAP (DARK: MOCHA) */}
         <section className="reveal-section border-y border-gold/20 bg-mocha py-20 text-ivory lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">
+                  Map-Based Discovery
+                </span>
+                <h2 className="mt-2 font-serif text-4xl font-semibold text-ivory sm:text-5xl">
+                  Explore Properties on Interactive Mumbai Map
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-full border border-gold/30 bg-espresso/80 p-1">
+                <button
+                  type="button"
+                  onClick={() => setMapMode("map")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    mapMode === "map"
+                      ? "bg-gold text-espresso"
+                      : "text-beige hover:text-ivory"
+                  }`}
+                >
+                  <MapIcon className="h-3.5 w-3.5" /> Map View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMapMode("list")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    mapMode === "list"
+                      ? "bg-gold text-espresso"
+                      : "text-beige hover:text-ivory"
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> List View
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              {mapMode === "map" ? (
+                <PropertyMap
+                  properties={featuredProperties}
+                  heightClass="h-[440px]"
+                />
+              ) : featuredProperties.length > 0 ? (
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {featuredProperties.slice(0, 6).map((p) => (
+                    <PropertyCard key={p.id} property={p} />
+                  ))}
+                </div>
+              ) : (
+                <div className="glass-panel rounded-2xl p-8 text-center text-sm text-beige">
+                  No approved listings in the database yet.{" "}
+                  <Link
+                    href="/list-property"
+                    className="font-semibold text-soft-gold underline"
+                  >
+                    Submit the first listing →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. PROPERTY CATEGORIES & MUMBAI LOCALITIES (LIGHT: WHITE) */}
+        <section className="reveal-section bg-white py-20 text-espresso lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">
-              Database-Driven Categories
+              Marketplace Categories
             </span>
-            <h2 className="mt-2 font-serif text-4xl font-semibold text-ivory sm:text-5xl">
+            <h2 className="mt-2 font-serif text-4xl font-semibold text-espresso sm:text-5xl">
               Residential, Commercial, Industrial &amp; Land
             </h2>
 
@@ -451,20 +583,20 @@ export function HomePageClient({
                   <Link
                     key={cat.title}
                     href={cat.href}
-                    className="group glass-panel flex flex-col justify-between rounded-3xl p-7 transition duration-300 hover:-translate-y-1.5 hover:border-soft-gold/60"
+                    className="group flex flex-col justify-between rounded-3xl border border-espresso/12 bg-ivory/65 p-7 transition duration-300 hover:-translate-y-1.5 hover:border-gold hover:shadow-xl"
                   >
                     <div>
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/35 bg-espresso/75 text-soft-gold transition group-hover:scale-110 group-hover:bg-gold group-hover:text-espresso">
+                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/35 bg-espresso text-soft-gold transition group-hover:scale-110">
                         <Icon className="h-6 w-6" />
                       </div>
-                      <h3 className="mt-5 font-serif text-2xl font-semibold text-ivory">
+                      <h3 className="mt-5 font-serif text-2xl font-semibold text-espresso">
                         {cat.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-beige">
+                      <p className="mt-2 text-sm leading-relaxed text-mocha/75">
                         {cat.items}
                       </p>
                     </div>
-                    <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-soft-gold">
+                    <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold">
                       Browse {cat.title}{" "}
                       <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                     </span>
@@ -472,44 +604,40 @@ export function HomePageClient({
                 );
               })}
             </div>
-          </div>
-        </section>
 
-        {/* 5. MUMBAI & MMR LOCALITY EXPLORER (LIGHT SECTION: WHITE) */}
-        <section className="reveal-section bg-white py-20 text-espresso lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-gold uppercase">
-              <Compass className="h-4 w-4" /> Hierarchical Geography
-            </div>
-            <h2 className="mt-2 font-serif text-4xl font-semibold text-espresso sm:text-5xl">
-              Explore Mumbai City &amp; MMR Localities
-            </h2>
-
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {LOCALITIES.map((loc) => (
-                <Link
-                  key={loc.name}
-                  href={loc.href}
-                  className="group flex items-center justify-between rounded-2xl border border-espresso/12 bg-ivory/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-gold hover:bg-ivory hover:shadow-xl"
-                >
-                  <div>
-                    <h3 className="font-serif text-2xl font-semibold text-espresso group-hover:text-gold">
-                      {loc.name}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-mocha/75">{loc.sub}</p>
-                  </div>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-gold transition group-hover:translate-x-1" />
-                </Link>
-              ))}
+            <div className="mt-20">
+              <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-gold uppercase">
+                <Compass className="h-4 w-4" /> Hierarchical Geography
+              </div>
+              <h2 className="mt-2 font-serif text-4xl font-semibold text-espresso sm:text-5xl">
+                Explore Mumbai City &amp; MMR Localities
+              </h2>
+              <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {LOCALITIES.map((loc) => (
+                  <Link
+                    key={loc.name}
+                    href={loc.href}
+                    className="group flex items-center justify-between rounded-2xl border border-espresso/12 bg-ivory/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-gold hover:bg-ivory hover:shadow-xl"
+                  >
+                    <div>
+                      <h3 className="font-serif text-2xl font-semibold text-espresso group-hover:text-gold">
+                        {loc.name}
+                      </h3>
+                      <p className="mt-1.5 text-sm text-mocha/75">{loc.sub}</p>
+                    </div>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-gold transition group-hover:translate-x-1" />
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 6. SIGNATURE COASTAL PROJECTS (DARK SECTION: ESPRESSO) */}
+        {/* 5. NEW RESIDENTIAL PROJECTS & BUILDER SHOWCASE (DARK: ESPRESSO) */}
         <section className="reveal-section border-y border-gold/20 bg-espresso py-20 text-ivory lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">
-              Signature Coastal Living
+              New Residential Projects &amp; Builders
             </span>
             <h2 className="mt-2 font-serif text-4xl font-semibold text-ivory sm:text-5xl">
               Mumbai Waterfront &amp; Sky-Villa Architecture
@@ -525,7 +653,7 @@ export function HomePageClient({
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent" />
                 <div className="glass-panel absolute bottom-5 left-5 right-5 rounded-2xl p-5 sm:right-auto sm:max-w-md">
                   <p className="text-xs font-semibold tracking-wider text-soft-gold uppercase">
-                    Twilight Waterfront
+                    DEMO Architectural Showcase
                   </p>
                   <p className="mt-1 font-serif text-2xl font-semibold text-ivory">
                     Sea-Link Panorama Residences
@@ -553,7 +681,7 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 7. HOME LOAN & URBAN DSA ASSISTANCE (LIGHT SECTION: WARM IVORY) */}
+        {/* 6. HOME LOAN & URBAN DSA ASSISTANCE (LIGHT: WARM IVORY) */}
         <section className="reveal-section bg-ivory py-20 text-espresso lg:py-24">
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="lg:col-span-6">
@@ -587,7 +715,6 @@ export function HomePageClient({
               </p>
             </div>
 
-            {/* ANIMATED INTERACTIVE EMI PREVIEW CARD */}
             <div className="lg:col-span-6">
               <div className="rounded-3xl border border-gold/35 bg-espresso p-7 text-ivory shadow-2xl sm:p-8">
                 <div className="flex items-center justify-between">
@@ -648,7 +775,91 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 8 & 9. CALCULATORS + GUIDES & AI STUDIO (DARK SECTION: MOCHA) */}
+        {/* 7. PROMINENT AI PROPERTY SEARCH ASSISTANT */}
+        <AiSearchAssistantSection />
+
+        {/* 8. VERIFIED AGENTS, BROKERS & GENUINE REVIEWS (LIGHT: WHITE) */}
+        <section className="reveal-section bg-white py-20 text-espresso lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-12 lg:grid-cols-2">
+              {/* VERIFIED PROFESSIONALS */}
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-gold uppercase">
+                  <Users className="h-4 w-4" /> Verified Professionals
+                </div>
+                <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                  Agents, Brokers &amp; Builders
+                </h2>
+
+                {verifiedProfessionals.length > 0 ? (
+                  <div className="mt-6 space-y-3">
+                    {verifiedProfessionals.map((pro) => (
+                      <div
+                        key={pro.id}
+                        className="flex items-center justify-between rounded-2xl border border-espresso/12 bg-ivory/60 p-4"
+                      >
+                        <div>
+                          <p className="font-semibold text-espresso">
+                            {pro.full_name}
+                          </p>
+                          <p className="text-xs text-mocha/75">
+                            {pro.company_name || "Real Estate Advisor"} •{" "}
+                            {pro.city || "Mumbai & MMR"}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-950 px-3 py-1 text-[10px] font-semibold text-emerald-300">
+                          <BadgeCheck className="h-3 w-3" /> Verified
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-6 rounded-3xl border border-espresso/12 bg-ivory/65 p-7">
+                    <p className="text-sm leading-relaxed text-mocha/80">
+                      AashiyanaX never fabricates agent profiles or RERA badges.
+                      Verified Mumbai &amp; MMR brokers and builders appear here
+                      after identity &amp; document review.
+                    </p>
+                    <Link
+                      href="/signup"
+                      className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
+                    >
+                      Register as a Verified Partner{" "}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* GENUINE CUSTOMER TESTIMONIALS (ZERO FABRICATION) */}
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-gold uppercase">
+                  <MessageSquareQuote className="h-4 w-4" /> Customer Voices
+                </div>
+                <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+                  Genuine Verified Reviews
+                </h2>
+                <div className="mt-6 rounded-3xl border border-espresso/12 bg-ivory/65 p-7">
+                  <p className="text-sm leading-relaxed text-mocha/80">
+                    We publish only genuine, verified customer feedback—never
+                    synthetic ratings or invented testimonials. Completed
+                    buyers, tenants, and home loan applicants can submit a
+                    verified review from their dashboard.
+                  </p>
+                  <Link
+                    href="/dashboard"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
+                  >
+                    Go to Customer Dashboard{" "}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 9. CALCULATORS & LATEST MUMBAI GUIDES (DARK: MOCHA) */}
         <section className="reveal-section border-y border-gold/20 bg-mocha py-20 text-ivory lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 md:grid-cols-2">
@@ -675,12 +886,27 @@ export function HomePageClient({
                 <div>
                   <BookOpen className="h-8 w-8 text-gold" />
                   <h2 className="mt-5 font-serif text-3xl font-semibold text-ivory">
-                    Mumbai Guides &amp; Seller AI Studio
+                    Latest Mumbai Property Guides
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-beige">
-                    Explore MahaRERA, Stamp Duty &amp; Locality Guides, or craft
-                    high-converting listing descriptions using our AI Studio.
-                  </p>
+                  {publishedGuides.length > 0 ? (
+                    <ul className="mt-4 space-y-2.5 text-sm">
+                      {publishedGuides.map((g) => (
+                        <li key={g.id}>
+                          <Link
+                            href={`/blog/${g.slug}`}
+                            className="font-medium text-soft-gold hover:underline"
+                          >
+                            {g.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-sm leading-relaxed text-beige">
+                      Explore Maharashtra RERA, Stamp Duty, and Mumbai Locality
+                      Guides—or craft listing copy in Seller AI Studio.
+                    </p>
+                  )}
                 </div>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <MagneticButton href="/blog">
@@ -695,7 +921,7 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 10. TRUST & VERIFICATION FEATURES (LIGHT SECTION: WHITE) */}
+        {/* 10. TRUST & VERIFICATION FEATURES (LIGHT: WHITE) */}
         <section className="reveal-section bg-white py-20 text-espresso lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
@@ -729,7 +955,7 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* 11. PREMIUM CTA BANNER (DARK SECTION: ESPRESSO) */}
+        {/* 11. PREMIUM CTA BANNER WITH WHATSAPP SUPPORT (DARK: ESPRESSO) */}
         <section className="reveal-section bg-espresso py-20 text-ivory">
           <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
             <h2 className="font-serif text-4xl font-semibold text-ivory sm:text-5xl">
@@ -737,8 +963,8 @@ export function HomePageClient({
               <span className="gold-gradient-text">Mumbai Address</span>?
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base text-beige">
-              Post verified properties as an owner, agent, or builder—or apply
-              for bespoke property finance with Urban DSA.
+              Post verified properties as an owner, agent, or builder—or connect
+              with our team for Urban DSA home loan assistance.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <MagneticButton href="/list-property">
@@ -747,6 +973,7 @@ export function HomePageClient({
               <MagneticButton href="/properties" variant="outline">
                 Browse Properties
               </MagneticButton>
+              <WhatsAppSupportButton label="WhatsApp Concierge" />
             </div>
           </div>
         </section>

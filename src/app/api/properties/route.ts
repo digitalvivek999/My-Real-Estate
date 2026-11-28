@@ -59,6 +59,7 @@ export async function GET(request: NextRequest) {
     const minBudget = Number(searchParams.get("minBudget") || 0);
     const maxBudget = Number(searchParams.get("maxBudget") || 0);
     const minArea = Number(searchParams.get("minArea") || 0);
+    const minParking = Number(searchParams.get("minParking") || 0);
     const sort = searchParams.get("sort") || "newest";
     const page = Math.max(1, Number(searchParams.get("page") || 1));
     const limit = Math.min(24, Math.max(1, Number(searchParams.get("limit") || 12)));
@@ -120,6 +121,9 @@ export async function GET(request: NextRequest) {
     }
     if (minArea > 0) {
       query = query.gte("carpet_area_sqft", minArea);
+    }
+    if (minParking > 0) {
+      query = query.gte("parking_count", minParking);
     }
 
     if (sort === "price_asc") {

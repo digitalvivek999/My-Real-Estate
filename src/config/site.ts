@@ -20,6 +20,11 @@ export const siteConfig = {
     disclosure:
       "Home loan and property finance assistance is facilitated in partnership with Urban DSA. Final eligibility, interest rates, and loan sanction decisions are solely at the discretion of the respective authorized bank or NBFC.",
   },
+  whatsapp: {
+    number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+    defaultMessage:
+      "Hello AashiyanaX, I would like assistance with a Mumbai / MMR property enquiry.",
+  },
 } as const;
 
 export type UserRole =

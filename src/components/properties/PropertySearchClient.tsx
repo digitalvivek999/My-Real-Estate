@@ -45,6 +45,8 @@ export function PropertySearchClient() {
   const [listedBy, setListedBy] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
   const [minArea, setMinArea] = useState("");
+  const [minParking, setMinParking] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<"grid" | "split" | "map">("split");
@@ -82,6 +84,7 @@ export function PropertySearchClient() {
       if (listedBy) params.set("listedBy", listedBy);
       if (maxBudget) params.set("maxBudget", maxBudget);
       if (minArea) params.set("minArea", minArea);
+      if (minParking) params.set("minParking", minParking);
       params.set("sort", sort);
       params.set("page", String(page));
 
@@ -112,6 +115,7 @@ export function PropertySearchClient() {
     listedBy,
     maxBudget,
     minArea,
+    minParking,
     sort,
     page,
   ]);
@@ -184,13 +188,41 @@ export function PropertySearchClient() {
             <input
               type="text"
               value={q}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
               onChange={(e) => {
                 setQ(e.target.value);
+                setShowSuggestions(true);
                 setPage(1);
               }}
-              placeholder="Keyword, project, or address..."
+              placeholder="Location autocomplete, project, or address..."
               className="w-full rounded-xl border border-gold/25 bg-espresso/80 py-2.5 pr-3 pl-9 text-sm text-ivory placeholder:text-beige/60 focus:border-gold focus:outline-none"
             />
+            {showSuggestions && q.trim().length > 0 && (
+              <div className="absolute z-30 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-gold/30 bg-mocha p-1 shadow-xl">
+                {locations
+                  .filter((l) =>
+                    l.name.toLowerCase().includes(q.toLowerCase())
+                  )
+                  .slice(0, 6)
+                  .map((loc) => (
+                    <button
+                      key={loc.id}
+                      type="button"
+                      onMouseDown={() => {
+                        setLocationId(loc.id);
+                        setQ(loc.name);
+                        setShowSuggestions(false);
+                        setPage(1);
+                      }}
+                      className="block w-full rounded-lg px-3 py-1.5 text-left text-xs text-ivory hover:bg-gold hover:text-espresso"
+                    >
+                      {loc.name}{" "}
+                      <span className="opacity-70">({loc.level})</span>
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
 
           <select
@@ -278,6 +310,20 @@ export function PropertySearchClient() {
             placeholder="Min Carpet (sq.ft)"
             className="w-40 rounded-lg border border-gold/20 bg-espresso/70 px-3 py-1.5 text-xs text-ivory placeholder:text-beige/60 focus:border-gold focus:outline-none"
           />
+
+          <select
+            value={minParking}
+            onChange={(e) => {
+              setMinParking(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Minimum parking"
+            className="rounded-lg border border-gold/20 bg-espresso/70 px-3 py-1.5 text-xs text-ivory focus:border-gold focus:outline-none"
+          >
+            <option value="">Any Parking</option>
+            <option value="1">1+ Parking</option>
+            <option value="2">2+ Parking</option>
+          </select>
 
           <select
             value={listedBy}
