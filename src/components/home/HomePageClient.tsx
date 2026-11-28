@@ -113,24 +113,28 @@ const CATEGORIES = [
     items: "1 RK, 1–5+ BHK, Villa, Duplex, Penthouse, PG & Hostel",
     icon: Home,
     href: "/properties?intent=buy",
+    image: "/images/cat-residential.jpg",
   },
   {
     title: "Commercial",
     items: "Offices, Showrooms, Retail, Warehouses & Co-working",
     icon: Building2,
     href: "/properties?intent=lease",
+    image: "/images/cat-commercial.jpg",
   },
   {
     title: "Industrial",
     items: "Factories, Industrial Sheds & Industrial Land",
     icon: Factory,
     href: "/properties?intent=buy",
+    image: "/images/cat-industrial.jpg",
   },
   {
     title: "Land & Plots",
     items: "Residential Plots, Commercial Plots & Farmhouses",
     icon: Trees,
     href: "/properties?intent=buy",
+    image: "/images/cat-land.jpg",
   },
 ];
 
@@ -583,20 +587,30 @@ export function HomePageClient({
                   <Link
                     key={cat.title}
                     href={cat.href}
-                    className="group flex flex-col justify-between rounded-3xl border border-espresso/12 bg-ivory/65 p-7 transition duration-300 hover:-translate-y-1.5 hover:border-gold hover:shadow-xl"
+                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-espresso/12 bg-ivory/65 transition duration-300 hover:-translate-y-1.5 hover:border-gold hover:shadow-xl"
                   >
                     <div>
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/35 bg-espresso text-soft-gold transition group-hover:scale-110">
-                        <Icon className="h-6 w-6" />
+                      <div className="relative h-44 w-full overflow-hidden">
+                        <img
+                          src={cat.image}
+                          alt={cat.title}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/75 via-transparent to-transparent" />
+                        <div className="absolute bottom-3 left-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gold/40 bg-espresso/90 text-soft-gold shadow-lg backdrop-blur-md transition group-hover:scale-110">
+                          <Icon className="h-5 w-5" />
+                        </div>
                       </div>
-                      <h3 className="mt-5 font-serif text-2xl font-semibold text-espresso">
-                        {cat.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-mocha/75">
-                        {cat.items}
-                      </p>
+                      <div className="p-6 pb-2">
+                        <h3 className="font-serif text-2xl font-semibold text-espresso">
+                          {cat.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-mocha/75">
+                          {cat.items}
+                        </p>
+                      </div>
                     </div>
-                    <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold">
+                    <span className="inline-flex items-center gap-1.5 px-6 pt-3 pb-6 text-xs font-semibold text-gold">
                       Browse {cat.title}{" "}
                       <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                     </span>
