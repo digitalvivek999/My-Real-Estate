@@ -8,7 +8,7 @@ import { formatINR, type PropertyListing } from "@/lib/format";
 
 const goldIcon = L.divIcon({
   className: "custom-gold-pin",
-  html: `<div style="width:18px;height:18px;border-radius:9999px;background:#0D5C4D;border:3px solid #FFFFFF;box-shadow:0 0 12px rgba(13,92,77,0.55);"></div>`,
+  html: `<div style="width:18px;height:18px;border-radius:9999px;background:#C6A15B;border:3px solid #211711;box-shadow:0 0 12px rgba(198,161,91,0.75);"></div>`,
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });

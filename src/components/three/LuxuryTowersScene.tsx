@@ -39,16 +39,16 @@ function ArchitecturalSkyline() {
       {/* Base plinth */}
       <mesh position={[0, -0.08, 0]} receiveShadow>
         <cylinderGeometry args={[4.4, 4.7, 0.16, 48]} />
-        <meshStandardMaterial color="#E3EFEA" metalness={0.2} roughness={0.35} />
+        <meshStandardMaterial color="#30231C" metalness={0.5} roughness={0.35} />
       </mesh>
 
-      {/* Marine Green architectural ring */}
+      {/* Gold architectural ring */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[3.9, 4.02, 64]} />
         <meshStandardMaterial
-          color="#0D5C4D"
-          metalness={0.65}
-          roughness={0.22}
+          color="#C6A15B"
+          metalness={0.85}
+          roughness={0.2}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -64,21 +64,21 @@ function ArchitecturalSkyline() {
             <mesh castShadow receiveShadow>
               <boxGeometry args={tower.size} />
               <meshPhysicalMaterial
-                color="#F8FBFA"
-                metalness={0.18}
-                roughness={0.18}
-                clearcoat={0.8}
-                clearcoatRoughness={0.12}
+                color="#2A1E17"
+                metalness={0.55}
+                roughness={0.22}
+                clearcoat={0.7}
+                clearcoatRoughness={0.15}
               />
             </mesh>
             {tower.goldTrim && (
               <mesh position={[0, tower.size[1] / 2 + 0.03, 0]}>
                 <boxGeometry args={[tower.size[0] + 0.05, 0.06, tower.size[2] + 0.05]} />
                 <meshStandardMaterial
-                  color="#0D5C4D"
-                  metalness={0.7}
-                  roughness={0.2}
-                  emissive="#14846E"
+                  color="#E5C98A"
+                  metalness={0.92}
+                  roughness={0.18}
+                  emissive="#C6A15B"
                   emissiveIntensity={0.25}
                 />
               </mesh>
@@ -93,7 +93,7 @@ function ArchitecturalSkyline() {
         position={[0, 2.2, 0]}
         size={1.6}
         speed={0.25}
-        color="#0D5C4D"
+        color="#E5C98A"
       />
     </group>
   );

@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-espresso: #FFFFFF;
-  --color-mocha: #EDF5F2;
-  --color-gold: #0D5C4D;
-  --color-soft-gold: #14846E;
-  --color-ivory: #0B2923;
-  --color-beige: #4A665F;
+  --color-espresso: #211711;
+  --color-mocha: #30231C;
+  --color-gold: #C6A15B;
+  --color-soft-gold: #E5C98A;
+  --color-ivory: #F5EFE5;
+  --color-beige: #B9AA98;
 
   --font-sans: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", "Georgia", ui-serif, serif;
@@ -15,13 +15,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #FFFFFF;
-    color: #0B2923;
+    background-color: #211711;
+    color: #F5EFE5;
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #0B2923;
+    background-color: #211711;
+    color: #F5EFE5;
     overflow-x: hidden;
   }
 
@@ -40,34 +40,37 @@
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(48, 35, 28, 0.62);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(13, 92, 77, 0.18);
-  box-shadow: 0 10px 30px -10px rgba(11, 41, 35, 0.08);
+  border: 1px solid rgba(198, 161, 91, 0.24);
+  box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.65);
 }
 
 .glass-panel-light {
-  background: rgba(237, 245, 242, 0.72);
+  background: rgba(245, 239, 229, 0.06);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(13, 92, 77, 0.15);
+  border: 1px solid rgba(229, 201, 138, 0.18);
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #0D5C4D 0%, #14846E 55%, #0B2923 100%);
+  background: linear-gradient(135deg, #E5C98A 0%, #C6A15B 55%, #F5EFE5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Crisp light-mode map integration for Leaflet */
+/* Luxury dark-mode map integration for Leaflet */
 .leaflet-container {
-  background: #EDF5F2 !important;
+  background: #211711 !important;
+}
+.leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(0.9) contrast(0.92) sepia(0.24);
 }
 .leaflet-control-zoom a {
-  background-color: #FFFFFF !important;
-  color: #0D5C4D !important;
-  border-color: rgba(13, 92, 77, 0.25) !important;
+  background-color: #30231C !important;
+  color: #E5C98A !important;
+  border-color: rgba(198, 161, 91, 0.3) !important;
 }
 
 @keyframes oceanDrift {
@@ -75,7 +78,7 @@
     transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.06) translate3d(-1.5%, -1%, 0);
+    transform: scale(1.07) translate3d(-1.5%, -1%, 0);
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -83,5 +86,5 @@
 }
 
 .animate-ocean-drift {
-  animation: oceanDrift 22s ease-in-out infinite;
+  animation: oceanDrift 24s ease-in-out infinite;
 }

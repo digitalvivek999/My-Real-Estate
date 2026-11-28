@@ -8,12 +8,12 @@ export const siteConfig = {
   locale: "en-IN",
   supportEmail: "concierge@aashiyanax.in",
   colors: {
-    white: "#FFFFFF",
-    softMint: "#EDF5F2",
-    marineGreen: "#0D5C4D",
-    brightMarine: "#14846E",
-    deepMarineInk: "#0B2923",
-    mutedSlate: "#4A665F",
+    espresso: "#211711",
+    darkMocha: "#30231C",
+    champagneGold: "#C6A15B",
+    softGold: "#E5C98A",
+    warmIvory: "#F5EFE5",
+    mutedBeige: "#B9AA98",
   },
   dsaPartner: {
     name: "Urban DSA",
