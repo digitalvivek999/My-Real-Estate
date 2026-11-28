@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --color-espresso: #211711;
+  --color-mocha: #30231C;
+  --color-gold: #C6A15B;
+  --color-soft-gold: #E5C98A;
+  --color-ivory: #F5EFE5;
+  --color-beige: #B9AA98;
+
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", "Georgia", ui-serif, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #211711;
+    color: #F5EFE5;
+  }
+
+  body {
+    background-color: #211711;
+    color: #F5EFE5;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.glass-panel {
+  background: rgba(48, 35, 28, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(198, 161, 91, 0.22);
+}
+
+.glass-panel-light {
+  background: rgba(245, 239, 229, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 201, 138, 0.18);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #E5C98A 0%, #C6A15B 55%, #F5EFE5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Luxury dark-mode map integration for Leaflet */
+.leaflet-container {
+  background: #211711 !important;
+}
+.leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(0.92) contrast(0.92) sepia(0.22);
+}
+.leaflet-control-zoom a {
+  background-color: #30231C !important;
+  color: #E5C98A !important;
+  border-color: rgba(198, 161, 91, 0.3) !important;
+}
