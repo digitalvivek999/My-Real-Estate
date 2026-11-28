@@ -73,7 +73,7 @@ export default function HomePage() {
       <main ref={heroRef}>
         {/* HERO SECTION */}
         <section className="relative overflow-hidden border-b border-gold/15">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(198,161,91,0.16),transparent_48%),radial-gradient(circle_at_85%_60%,rgba(48,35,28,0.8),transparent_60%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(13,92,77,0.12),transparent_48%),radial-gradient(circle_at_85%_60%,rgba(237,245,242,0.9),transparent_60%)]" />
 
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
             <div className="lg:col-span-7">
