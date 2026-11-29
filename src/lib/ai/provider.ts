@@ -50,7 +50,7 @@ export async function generateAiText(params: {
     return {
       configured: false,
       provider,
-      text: "AI provider key (AI_API_KEY) is not configured in .env.local yet. Configure AI_API_KEY to enable live LLM responses. AashiyanaX never fabricates property availability, lender rates, or loan approvals.",
+      text: "Deterministic mode active — real database lookups and EMI calculations are used. Connect an AI provider key for natural-language responses.",
     };
   }
 

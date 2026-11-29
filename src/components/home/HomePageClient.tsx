@@ -83,11 +83,11 @@ const MMR_QUICK_SEARCH = [
 const DEMO_SHOWCASE = [
   {
     tab: "buy" as const,
-    title: "Sea-Facing Sky Residence (Showcase)",
+    title: "Sea-Link Panorama Residence (Showcase)",
     locality: "Worli Sea Face, South Mumbai",
     price: "DEMO — Indicative",
     specs: "4 BHK • 2,650 sq.ft Carpet",
-    image: "/images/twilight-twin-towers.jpg",
+    image: "/images/mumbai-twilight-sealink.jpg",
   },
   {
     tab: "rent" as const,
@@ -95,15 +95,15 @@ const DEMO_SHOWCASE = [
     locality: "Bandra West, Western Suburbs",
     price: "DEMO — Indicative",
     specs: "3 BHK • 1,920 sq.ft Carpet",
-    image: "/images/curved-ocean-balcony.jpg",
+    image: "/images/luxury-curved-balcony.jpg",
   },
   {
     tab: "projects" as const,
-    title: "Coastal Heritage Tower (Showcase)",
+    title: "Coastal Sunset Tower (Showcase)",
     locality: "Malabar Hill, South Mumbai",
     price: "DEMO — Indicative",
     specs: "4 BHK • 3,100 sq.ft Carpet",
-    image: "/images/coastal-luxury-tower.jpg",
+    image: "/images/coastal-tower-sunset.jpg",
   },
 ];
 
@@ -271,7 +271,7 @@ export function HomePageClient({
               muted
               loop
               playsInline
-              poster="/images/mumbai-sealink-hero.jpg"
+              poster="/images/mumbai-aerial-coast.jpg"
               className="h-full w-full object-cover opacity-50"
             >
               <source src="/videos/ocean-hero.mp4" type="video/mp4" />
@@ -660,8 +660,8 @@ export function HomePageClient({
             <div className="mt-10 grid gap-6 lg:grid-cols-12">
               <div className="group relative overflow-hidden rounded-3xl border border-gold/25 lg:col-span-7">
                 <img
-                  src="/images/twilight-twin-towers.jpg"
-                  alt="Mumbai twilight skyline twin towers"
+                  src="/images/mumbai-twilight-sealink.jpg"
+                  alt="Mumbai twilight skyline with Sea Link"
                   className="h-[360px] w-full object-cover transition duration-700 group-hover:scale-105 lg:h-[440px]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-transparent" />
@@ -678,17 +678,27 @@ export function HomePageClient({
               <div className="grid gap-6 lg:col-span-5">
                 <div className="group relative overflow-hidden rounded-3xl border border-gold/25">
                   <img
-                    src="/images/curved-ocean-balcony.jpg"
-                    alt="Sunlit curved oceanfront balcony"
+                    src="/images/luxury-curved-balcony.jpg"
+                    alt="Luxury curved oceanfront balcony with panoramic sea view"
                     className="h-[208px] w-full object-cover transition duration-700 group-hover:scale-105"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-4">
+                    <p className="text-xs font-semibold text-soft-gold">Oceanfront Living</p>
+                    <p className="text-[11px] text-beige/80">Curved balcony residences</p>
+                  </div>
                 </div>
                 <div className="group relative overflow-hidden rounded-3xl border border-gold/25">
                   <img
-                    src="/images/coastal-luxury-tower.jpg"
-                    alt="Coastal luxury residential tower"
+                    src="/images/coastal-tower-sunset.jpg"
+                    alt="Coastal tower at golden hour sunset"
                     className="h-[208px] w-full object-cover transition duration-700 group-hover:scale-105"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-4">
+                    <p className="text-xs font-semibold text-soft-gold">Sunset Residences</p>
+                    <p className="text-[11px] text-beige/80">Coastal tower living</p>
+                  </div>
                 </div>
               </div>
             </div>
